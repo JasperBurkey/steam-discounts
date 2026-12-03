@@ -103,30 +103,41 @@ def publisher_forecast(ev, target):
 
 
 # ------------------------------------------------------------------ B. effect table
-def effect_table(model, z, env):
-    """tau(window, depth, recency group, class) from the structural model."""
+def effect_table(model, z, env, season):
+    """tau(group, recency group, depth, window) from the structural model. group: the
+    discount class (classes models), the depth the publisher chose (selection model:
+    'type:<depth>'), or 'all'. Sale length from the target's season (calendar models)."""
     feats = M.MODELS[model]
     th = M.unpack(np.array(z), feats)
-    procs = (
-        [(c, env.P_cls[c]) for c in range(3)] if "classes" in feats else [("all", env.P_all)]
-    )
+    L = M.SEASON_WEEKS[season] if "calendar" in feats else 1
+    if "classes" in feats:
+        procs = [(CLS_NAME[c], env.P_cls[c], dict(th, mu=th["mu"] + th.get(f"dmu{c}", 0.0))) for c in range(3)]
+    elif "selection" in feats:
+        procs = []
+        for t in range(B.D):
+            mu_t = th["mu"] + (th["eta"] * (env.cut[t] - env.cut[1]) if t else th["eta0"])
+            procs.append((f"type:{config.DEPTH_ARMS[t]}", env.P_all, dict(th, mu=mu_t)))
+    else:
+        procs = [("all", env.P_all, th)]
     rows = []
-    for key, P in procs:
+    for key, P, th_g in procs:
         draws = M.make_draws(N_TABLE, config.SEED + 100, P)
-        arms, T0, rec = M.simulate_class(th, P, env, draws)
+        by_L, T0, rec = M.simulate_class(th_g, P, env, draws, (L,))
+        arms = by_L[L]
         for g, (lo, hi) in {**M.REC_GROUPS, "all": (0, np.inf)}.items():
             mask = (rec > lo) & (rec <= hi)
-            ef = M.window_effects(arms, T0, mask)
+            ef = M.window_effects(arms, T0, mask, L)
             for k in range(1, B.D):
                 for w in list(B.WINDOWS)[:5]:
                     rows.append(
                         {
-                            "class": CLS_NAME.get(key, key),
+                            "group": key,
                             "recency": g,
                             "depth": B.GROUPS[k],
                             "window": w,
                             "tau": ef[k][w],
                             "share_of_paths": float(mask.mean()),
+                            "sale_weeks": L,
                         }
                     )
     return pd.DataFrame(rows)
@@ -193,7 +204,8 @@ def lock(target, model, tag):
     est = json.loads((M.OUT / f"estimates_{tag}.json").read_text())[model]
     exclude = [target] if tag.startswith("without_") else None
     env = M.Env(exclude)
-    tab = effect_table(model, est["z"], env)
+    season = ev.loc[ev["sale"] == target, "season"].iloc[0] if (ev["sale"] == target).any() else target.split()[0].lower()
+    tab = effect_table(model, est["z"], env, season)
     tab.to_csv(d / "effect_table.csv", index=False)
     cls = game_classes(env)
     pd.DataFrame({"app_id": cls.index, "class": cls.values}).to_csv(d / "game_classes.csv", index=False)
@@ -220,17 +232,23 @@ def lock(target, model, tag):
     print(f"locked in {d}  [{time.time() - t:.0f}s]", flush=True)
 
 
-def tau_lookup(tab, df, model_has_classes):
-    """Structural effect for each discounted game-event at its realized cell."""
+def tau_lookup(tab, df, model):
+    """Structural effect for each game-event at its realized cell (0 if not discounted)."""
+    feats = M.MODELS[model]
     days = df["days_since_discount"].fillna(np.inf)
     rec = np.where(days <= REC_EDGES[0], "recent (1-42 days)", "longer (43+ days or never)")
-    cls = df["class"].fillna("middle") if model_has_classes else pd.Series("all", index=df.index)
-    key = tab.set_index(["class", "recency", "depth", "window"])["tau"]
+    if "classes" in feats:
+        grp = df["class"].fillna("middle")
+    elif "selection" in feats:
+        grp = "type:" + df["chosen"].fillna(df["depth_bin"])
+    else:
+        grp = pd.Series("all", index=df.index)
+    key = tab.set_index(["group", "recency", "depth", "window"])["tau"]
     out = {}
     for y, w in WIN_Y.items():
         vals = []
-        for c, r, dp in zip(cls, rec, df["depth_bin"]):
-            vals.append(0.0 if dp == "none" else key.get((c, r, dp, w), np.nan))
+        for gname, r, dp in zip(grp, rec, df["depth_bin"]):
+            vals.append(0.0 if dp == "none" else key.get((gname, r, dp, w), np.nan))
         out[y] = np.array(vals)
     return out
 
@@ -239,7 +257,6 @@ def score(target):
     d = out_dir(target)
     meta = json.loads((d / "lock.json").read_text())
     model = meta["model"]
-    has_cls = "classes" in M.MODELS[model]
     ev = events()
     tg = busy(ev[ev["sale"] == target]).dropna(subset=["y_during", "pre_trend", "depth_bin"]).reset_index(drop=True)
     if tg.empty:
@@ -247,6 +264,7 @@ def score(target):
     tab = pd.read_csv(d / "effect_table.csv")
     cls = pd.read_csv(d / "game_classes.csv").set_index("app_id")["class"]
     tg["class"] = tg["app_id"].map(cls)
+    tg["chosen"] = tg["depth_bin"]
     res = {}
 
     # A. publishers (all analysis-sample games of the target sale)
@@ -270,7 +288,7 @@ def score(target):
         MO.compute(MO.busy_sample(sales=[target])).to_csv(tm_file, index=False)
     tm = pd.read_csv(tm_file).set_index("moment")
     hm = pd.read_csv(d / "history_moments.csv").set_index("moment")
-    taus = tau_lookup(tab, tg, has_cls)
+    taus = tau_lookup(tab, tg, model)
     disc = tg["depth_bin"] != "none"
     pred = {}
     # windows: average tau over the target's discounted game-events (realized mix), which
@@ -278,8 +296,11 @@ def score(target):
     for y, w in WIN_Y.items():
         pred[w] = float(np.nanmean(taus[y][disc]))
     for dp in config.DEPTH_ARMS[1:]:
-        t2 = tau_lookup(tab, tg.assign(depth_bin=dp), has_cls)
+        # depth ATE: every game-event at depth dp (games keep their own type/class)
+        t2 = tau_lookup(tab, tg.assign(depth_bin=dp), model)
         pred[f"during, {dp}"] = float(np.nanmean(t2["y_during"]))
+        own = tg["depth_bin"] == dp
+        pred[f"during, {dp} (ATT: games that chose it)"] = float(np.nanmean(taus["y_during"][own]))
     days = tg["days_since_discount"].fillna(np.inf)
     for g, m_ in [("recent (1-42 days)", days <= 42), ("longer (43+ days or never)", days > 42)]:
         sub = tg[m_]
@@ -287,8 +308,12 @@ def score(target):
             vals = []
             for dp in config.DEPTH_ARMS[1:]:
                 share = (sub.loc[sub["depth_bin"] != "none", "depth_bin"] == dp).mean()
-                vals.append(share * np.nanmean(tau_lookup(tab, sub.assign(depth_bin=dp), has_cls)[dp_y]))
+                vals.append(share * np.nanmean(tau_lookup(tab, sub.assign(depth_bin=dp), model)[dp_y]))
             pred[f"{w}, last discount {g}"] = float(np.sum(vals))
+            sd = sub["depth_bin"] != "none"
+            pred[f"{w}, last discount {g} (ATT)"] = float(np.nanmean(tau_lookup(tab, sub, model)[dp_y][sd.to_numpy()]))
+    for y, w in WIN_Y.items():
+        pred[f"{w} (ATT)"] = pred[w]
     rows = []
     for k in tm.index:
         if k not in pred and k not in hm.index:
@@ -324,7 +349,18 @@ def score(target):
             continue
         m0 = gm["models"][("m0", y)].predict(xs)
         ml = gm["models"][("ml", y)].predict(pd.concat([xs, dep], axis=1))
-        rf = np.array([0.0 if dp == "none" else hm.loc[f"during, {dp}", "data"] if y == "y_during" else hm.loc[w, "data"] for dp in tg["depth_bin"]])
+        # past doubly robust effect for games like these: ATT of the chosen depth (sale
+        # window) or the ATT of discounting (other windows)
+        rf = np.array(
+            [
+                0.0
+                if dp == "none"
+                else hm.loc[f"during, {dp} (ATT: games that chose it)", "data"]
+                if y == "y_during"
+                else hm.loc[f"{w} (ATT)", "data"]
+                for dp in tg["depth_bin"]
+            ]
+        )
         cand = {
             "structural (m0 + model effect)": m0 + np.nan_to_num(taus[y]),
             "reduced form (m0 + past DR effect)": m0 + rf,

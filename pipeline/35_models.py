@@ -22,6 +22,10 @@ produce. Here several extensions of the one-type model of 31/33 are estimated on
   classval    (with classes) + dmu0, dmu2: the mean log valuation of rare and habitual
               discounters' buyers relative to middle ones (games differ in demand, not
               only in how often they discount)
+  selection   + eta, eta0: selection on demand. Games are typed by the depth their
+              publisher chose; buyers of games cut deeper have mean log valuation shifted
+              by eta per unit of cut, non-discounters by eta0. Fits ATT moments (each game
+              at its own depth) and depth ATEs (every game at every depth) together.
   calendar    Steam's sale lengths, no new parameters: spring and autumn sales last one
               week, summer two, winter 18 days (three model weeks). The game stays at its
               sale depth for the whole sale, and each data window is matched to the model
@@ -49,6 +53,7 @@ Outputs: results/estimation/models/
 import argparse
 import importlib
 import json
+import os
 import time
 
 import config
@@ -63,7 +68,7 @@ B = E.B
 OUT = config.ROOT.parent / "results" / "estimation" / "models"
 BETA = 0.995
 LAM = 0.05
-N_SIM = 400
+N_SIM = int(os.environ.get("N_SIM", 400))
 REC_GROUPS = {  # weeks since the last discounted week -> data group
     "recent (1-42 days)": (0, 6),
     "longer (43+ days or never)": (6, np.inf),
@@ -87,6 +92,10 @@ MODELS = {
     "classes+attention+taste": ["classes", "attention", "taste"],
     "classes+classval": ["classes", "classval"],
     "calendar+classes+classval": ["calendar", "classes", "classval"],
+    "selection": ["selection"],
+    "selection+calendar": ["selection", "calendar"],
+    "selection+attention": ["selection", "attention"],
+    "selection+deal": ["selection", "deal"],
     "calendar": ["calendar"],
     "calendar+attention": ["calendar", "attention"],
     "calendar+deal": ["calendar", "deal"],
@@ -168,6 +177,8 @@ class Env:
         mix = disc["depth_bin"].value_counts(normalize=True)
         self.mix_all = np.array([mix.get(B.GROUPS[k], 0) for k in range(1, B.D)])
         self.cls_share = np.array([(busy["cls"] == c).mean() for c in range(3)])
+        tb = busy["depth_bin"].value_counts(normalize=True)
+        self.type_share = np.array([tb.get(B.GROUPS[k] if k else "none", 0) for k in range(B.D)])
         self.cls_share_disc = np.array([(disc["cls"] == c).mean() for c in range(3)])
         self.cls_given_depth = {
             k: np.array(
@@ -194,6 +205,8 @@ def names(feats):
         n.append("lam")
     if "classval" in feats:
         n += ["dmu0", "dmu2"]
+    if "selection" in feats:
+        n += ["eta", "eta0"]
     return n
 
 
@@ -206,6 +219,9 @@ def unpack(z, feats):
             i += 1
     if "classval" in feats:
         th["dmu0"], th["dmu2"] = float(z[i]), float(z[i + 1])
+    if "selection" in feats:
+        j = i + (2 if "classval" in feats else 0)
+        th["eta"], th["eta0"] = float(z[j]), float(z[j + 1])
     th.setdefault("alpha", 0.0)
     th.setdefault("gamma", 0.0)
     th.setdefault("lam", LAM)
@@ -219,6 +235,8 @@ def pack(th, feats):
             z.append(np.log(th[key]))
     if "classval" in feats:
         z += [th.get("dmu0", 0.0), th.get("dmu2", 0.0)]
+    if "selection" in feats:
+        z += [th.get("eta", 0.0), th.get("eta0", 0.0)]
     return np.array(z)
 
 
@@ -327,6 +345,66 @@ def window_effects(arms, T0, mask=None, L=1):
 
 
 def model_moments(th, feats, env, draws_by):
+    if "selection" in feats:
+        return model_moments_sel(th, feats, env, draws_by)
+    return model_moments_cls(th, feats, env, draws_by)
+
+
+def model_moments_sel(th, feats, env, draws_by):
+    """Selection on demand: games are typed by the depth their publisher chose (none,
+    1-33%, 34-60%, 61%+). A type-k game's buyers have mean log valuation
+        mu_k = mu + eta (cut_k - cut_1)   (k >= 1),     mu_0 = mu + eta0,
+    so publishers of games with weaker remaining demand can choose deeper cuts. ATT
+    moments use each type at its own depth; depth ATEs average a depth's effect over all
+    types (the data's shares of game-events), which is the extrapolation the reduced-form
+    ATE makes."""
+    lens = env.L_share if "calendar" in feats else {1: 1.0}
+    c = env.cut
+    ks = range(1, B.D)
+    eff = {}  # type -> list of (sL, effects, recency effects)
+    for t in range(B.D):
+        mu_t = th["mu"] + (th["eta"] * (c[t] - c[1]) if t else th["eta0"])
+        by_L, T0, rec = simulate_class(dict(th, mu=mu_t), env.P_all, env, draws_by["all"], tuple(lens))
+        eff[t] = []
+        for L, sL in lens.items():
+            arms = by_L[L]
+            recef = {}
+            for g, (lo, hi) in REC_GROUPS.items():
+                mask = (rec > lo) & (rec <= hi)
+                recef[g] = (mask.mean(), window_effects(arms, T0, mask, L) if mask.sum() >= 5 else None)
+            eff[t].append((sL, window_effects(arms, T0, L=L), recef))
+    mix = env.mix_all / env.mix_all.sum()
+    m = {}
+
+    def own(t, key):  # type t at its own depth
+        return sum(sL * ef[t][key] for sL, ef, _ in eff[t])
+
+    for name in list(B.WINDOWS)[:5]:
+        m[name + " (ATT)"] = sum(mix[k - 1] * own(k, name) for k in ks)
+    for k in ks:
+        m[f"during, {B.GROUPS[k]} (ATT: games that chose it)"] = own(k, "during the sale")
+        m[f"during, {B.GROUPS[k]}"] = sum(
+            env.type_share[t] * sum(sL * ef[k]["during the sale"] for sL, ef, _ in eff[t])
+            for t in range(B.D)
+        )
+    for g in REC_GROUPS:
+        for name in REC_WINDOWS:
+            num = den = 0.0
+            for k in ks:
+                for sL, _, recef in eff[k]:
+                    sh, e = recef[g]
+                    if e is None:
+                        continue
+                    w = mix[k - 1] * sL * sh
+                    num += w * e[k][name]
+                    den += w
+            m[f"{name}, last discount {g} (ATT)"] = num / den if den > 0 else np.nan
+    for nm, key in [("during", "proxy during the sale"), ("net", "proxy net")]:
+        m[f"revenue proxy, {nm} (ATT)"] = sum(mix[k - 1] * own(k, key) for k in ks)
+    return m
+
+
+def model_moments_cls(th, feats, env, draws_by):
     """Moments averaged over classes (or the pooled process) and sale lengths. ATE-type
     moments weight classes by their share of all game-events; ATT-type moments (suffix
     "(ATT)") by their share of discounted game-events, or of those choosing each depth."""
@@ -402,7 +480,8 @@ def load_targets(tag, att=False):
         d = pd.read_csv(f)
         if att:
             is_att = d["moment"].str.contains(r"\(ATT") & ~d["moment"].str.startswith("revenue")
-            d["targeted"] = is_att
+            is_depth_ate = d["moment"].str.match(r"^during, [0-9]") & ~d["moment"].str.contains("ATT")
+            d["targeted"] = is_att | (is_depth_ate if att == "sel" else False)
         t = {r["moment"]: (r["data"], r["se"]) for _, r in d[d["targeted"]].iterrows()}
         u = {r["moment"]: (r["data"], r["se"]) for _, r in d[~d["targeted"]].iterrows()}
         return t, u
@@ -493,7 +572,7 @@ def fit_models(models, exclude=None, log=print, quick=False, att=False):
     tag = "all" if not exclude else "without_" + exclude[0].replace(" ", "_")
     env = Env(exclude)
     targets, untargeted = load_targets(tag, att)
-    tag_out = tag + ("_att" if att else "")
+    tag_out = tag + {False: "", True: "_att", "sel": "_sel"}[att]
     log(f"targets: {tag_out} ({len(targets)} moments)")
     res_file = OUT / f"estimates_{tag_out}.json"
     saved = json.loads(res_file.read_text()) if res_file.exists() else {}
@@ -503,14 +582,21 @@ def fit_models(models, exclude=None, log=print, quick=False, att=False):
         feats = MODELS[name]
         prob = Problem(feats, env, targets)
         starts = [np.array(saved[name]["z"])] if name in saved else []
+        # warm starts from saved nested models (their parameters, new ones at defaults)
+        for other, sv in sorted(saved.items(), key=lambda kv: kv[1]["J"]):
+            if other != name and other in MODELS and set(MODELS[other]) <= set(feats) and MODELS[other]:
+                th_o = unpack(np.array(sv["z"]), MODELS[other])
+                starts.append(pack({"alpha": 0.5, "gamma": 0.3, **th_o}, feats))
+                break
         if "base" in saved:
             zb = np.array(saved["base"]["z"])
             starts += [pack({**unpack(zb, []), "alpha": 0.5, "gamma": 0.3, "lam": 0.05}, feats)]
         starts += starts_for(feats, z_base)
         if quick:
             starts = starts[:1]
+        starts = starts[: int(os.environ.get("MAX_STARTS", 99))]
         log(f"{name}: {len(starts)} starts")
-        r = estimate(prob, starts, log=log, maxiter=800 if quick else 2500)
+        r = estimate(prob, starts, log=log, maxiter=800 if quick else int(os.environ.get("MAXITER", 2500)))
         par, _ = param_se(prob, r.x)
         m = prob.moments(r.x)
         k = len(r.x)
@@ -554,9 +640,10 @@ def main():
     ap.add_argument("--without", default=None)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--att", action="store_true", help="target ATT moments")
+    ap.add_argument("--sel", action="store_true", help="target ATT moments + depth ATEs")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    fit_models(a.models, [a.without] if a.without else None, log=lambda s: print(s, flush=True), quick=a.quick, att=a.att)
+    fit_models(a.models, [a.without] if a.without else None, log=lambda s: print(s, flush=True), quick=a.quick, att="sel" if a.sel else a.att)
 
 
 if __name__ == "__main__":

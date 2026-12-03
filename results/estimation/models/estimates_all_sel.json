@@ -1,0 +1,428 @@
+{
+ "base": {
+  "z": [
+   0.9464940032593583,
+   0.5160221731680689,
+   -1.8939603245339094,
+   -0.4873374582560838,
+   0.9368732530296728
+  ],
+  "J": 36.971877247817865,
+  "k": 5,
+  "df": 10,
+  "p": 5.7230908729555274e-05,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": 0.9464940032593583,
+    "se": 0.7944293881307045
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 1.6753501248056395,
+    "se": 0.5842629354823333
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.13079357484698906,
+    "se": 0.11004363319758886
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.38052099472351425,
+    "se": 0.11243723643176504
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.718467636635594,
+    "se": 0.05240473908867929
+   }
+  ],
+  "moments": {
+   "week before the sale": -0.0673821149069538,
+   "during the sale": 0.3403706026512886,
+   "weeks 1-2 after": 0.1983736340706674,
+   "weeks 3-4 after": 0.06326900177098366,
+   "weeks 5-6 after": 0.014205286736064854,
+   "during the sale, last discount recent (1-42 days)": 0.2603050191192357,
+   "weeks 1-2 after, last discount recent (1-42 days)": 0.15719775814517914,
+   "during the sale, last discount longer (43+ days or never)": 0.44869462742994837,
+   "weeks 1-2 after, last discount longer (43+ days or never)": 0.2540821720875045,
+   "week before the sale (ATT)": -0.0673821149069538,
+   "during the sale (ATT)": 0.3403706026512886,
+   "weeks 1-2 after (ATT)": 0.1983736340706674,
+   "weeks 3-4 after (ATT)": 0.06326900177098366,
+   "weeks 5-6 after (ATT)": 0.014205286736064854,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.2603050191192357,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.15719775814517914,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.44869462742994837,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.2540821720875045,
+   "during, 1-33%": 0.15393803672516937,
+   "during, 1-33% (ATT: games that chose it)": 0.15393803672516937,
+   "during, 34-60%": 0.28926796449175185,
+   "during, 34-60% (ATT: games that chose it)": 0.28926796449175185,
+   "during, 61%+": 0.4588653375674799,
+   "during, 61%+ (ATT: games that chose it)": 0.4588653375674799,
+   "revenue proxy, during (ATT)": -0.6367636562916726,
+   "revenue proxy, net (ATT)": -0.057088451351343335
+  }
+ },
+ "selection": {
+  "z": [
+   -3.069179909991592,
+   1.0228735510040614,
+   -2.171479156078946,
+   0.10379425710541684,
+   1.1978052247036317,
+   8.51722334200639,
+   2.414898202914919
+  ],
+  "J": 9.264684299963061,
+  "k": 7,
+  "df": 8,
+  "p": 0.3204620092869124,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": -3.069179909991592,
+    "se": 3.0754263928263894
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 2.7811751410817247,
+    "se": 1.2038121952911789
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.10234106731005567,
+    "se": 0.1192939656354017
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.5259252934867966,
+    "se": 0.15287720829011886
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7681341150911107,
+    "se": 0.05130828419178917
+   },
+   {
+    "parameter": "eta",
+    "estimate": 8.51722334200639,
+    "se": 5.5982783385096635
+   },
+   {
+    "parameter": "eta0",
+    "estimate": 2.414898202914919,
+    "se": 5.740519361008119
+   }
+  ],
+  "moments": {
+   "week before the sale (ATT)": -0.06660589597688117,
+   "during the sale (ATT)": 0.3084164236401574,
+   "weeks 1-2 after (ATT)": 0.1880958048949319,
+   "weeks 3-4 after (ATT)": 0.06501027504776916,
+   "weeks 5-6 after (ATT)": 0.017470790207748502,
+   "during, 1-33% (ATT: games that chose it)": 0.21751913176518528,
+   "during, 1-33%": 0.139393439217117,
+   "during, 34-60% (ATT: games that chose it)": 0.33616620771675626,
+   "during, 34-60%": 0.29479149880195243,
+   "during, 61%+ (ATT: games that chose it)": 0.3319031088783926,
+   "during, 61%+": 0.5922412400234844,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.22300978397090962,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.1442218148787188,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.4239665831926693,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.2474547325639261,
+   "revenue proxy, during (ATT)": -0.6687178353021398,
+   "revenue proxy, net (ATT)": -0.06126392078805975
+  }
+ },
+ "selection+calendar": {
+  "z": [
+   -2.8378358050317063,
+   1.0228844263102999,
+   -2.2921471214267575,
+   0.1697775233364151,
+   1.2581365269102909,
+   8.383162481605712,
+   2.523459505403638
+  ],
+  "J": 8.9970099992341,
+  "k": 7,
+  "df": 8,
+  "p": 0.34254825198182504,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": -2.8378358050317063,
+    "se": 2.963965511856373
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 2.781205387377555,
+    "se": 1.0013194287343332
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.09177542463540707,
+    "se": 0.11029900118645374
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.5423427210086175,
+    "se": 0.15764562028966514
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7787051544755231,
+    "se": 0.051889229073401356
+   },
+   {
+    "parameter": "eta",
+    "estimate": 8.383162481605712,
+    "se": 5.020851867384086
+   },
+   {
+    "parameter": "eta0",
+    "estimate": 2.523459505403638,
+    "se": 5.567408943366663
+   }
+  ],
+  "moments": {
+   "week before the sale (ATT)": -0.06685082347986958,
+   "during the sale (ATT)": 0.30747081920215336,
+   "weeks 1-2 after (ATT)": 0.19184760431002573,
+   "weeks 3-4 after (ATT)": 0.06596179570637231,
+   "weeks 5-6 after (ATT)": 0.016664561904545173,
+   "during, 1-33% (ATT: games that chose it)": 0.21999195173197694,
+   "during, 1-33%": 0.13986758912090883,
+   "during, 34-60% (ATT: games that chose it)": 0.3365768661028445,
+   "during, 34-60%": 0.29407416857207225,
+   "during, 61%+ (ATT: games that chose it)": 0.3285118457012829,
+   "during, 61%+": 0.5926086525736107,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.22622577461137447,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.1521501629062033,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.4173905854132072,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.24555590738578548,
+   "revenue proxy, during (ATT)": -0.6696634397408823,
+   "revenue proxy, net (ATT)": -0.09887984118283605
+  }
+ },
+ "calendar": {
+  "z": [
+   1.038175430525485,
+   0.5432143476084821,
+   -2.0725462222176696,
+   -0.4638806800556641,
+   1.0299279141289868
+  ],
+  "J": 37.18729992199364,
+  "k": 5,
+  "df": 10,
+  "p": 5.252258696908374e-05,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": 1.038175430525485,
+    "se": 0.817967180256495
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 1.7215315791620682,
+    "se": 0.5433171411112506
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.1117939586764379,
+    "se": 0.10178925071070462
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.38606562341295886,
+    "se": 0.11425618552393273
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7369019202450624,
+    "se": 0.053399626309839215
+   }
+  ],
+  "moments": {
+   "week before the sale": -0.06752371762398197,
+   "during the sale": 0.34002918879877386,
+   "weeks 1-2 after": 0.20079864786770873,
+   "weeks 3-4 after": 0.06354111430603565,
+   "weeks 5-6 after": 0.012527933167847267,
+   "during the sale, last discount recent (1-42 days)": 0.2623487926140965,
+   "weeks 1-2 after, last discount recent (1-42 days)": 0.16321271300410334,
+   "during the sale, last discount longer (43+ days or never)": 0.44512619540157267,
+   "weeks 1-2 after, last discount longer (43+ days or never)": 0.2516502068008219,
+   "week before the sale (ATT)": -0.06752371762398197,
+   "during the sale (ATT)": 0.34002918879877386,
+   "weeks 1-2 after (ATT)": 0.20079864786770873,
+   "weeks 3-4 after (ATT)": 0.06354111430603565,
+   "weeks 5-6 after (ATT)": 0.012527933167847267,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.2623487926140965,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.16321271300410334,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.44512619540157267,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.2516502068008219,
+   "during, 1-33%": 0.15464602458408291,
+   "during, 1-33% (ATT: games that chose it)": 0.15464602458408291,
+   "during, 34-60%": 0.28889256860587414,
+   "during, 34-60% (ATT: games that chose it)": 0.28889256860587414,
+   "during, 61%+": 0.45806632557936877,
+   "during, 61%+ (ATT: games that chose it)": 0.45806632557936877,
+   "revenue proxy, during (ATT)": -0.6371050701446951,
+   "revenue proxy, net (ATT)": -0.09423181612727499
+  }
+ },
+ "attention": {
+  "z": [
+   0.9465075178723905,
+   0.5160280901913052,
+   -1.8939766626166883,
+   -0.4873422583233765,
+   0.936875530525414,
+   -30.156316282788136
+  ],
+  "J": 36.97187724727939,
+  "k": 6,
+  "df": 9,
+  "p": 2.662414320331319e-05,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": 0.9465075178723905,
+    "se": 0.7944431087579312
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 1.675360037920585,
+    "se": 0.5842671173253654
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.13079171743685628,
+    "se": 0.11004329606984993
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.3805198632294176,
+    "se": 0.11243717366191712
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7184680973087367,
+    "se": 0.05240465176797338
+   },
+   {
+    "parameter": "alpha",
+    "estimate": 8.003468571308747e-14,
+    "se": 1.1648965317756854e-25
+   }
+  ],
+  "moments": {
+   "week before the sale": -0.06738190020634985,
+   "during the sale": 0.3403706227297539,
+   "weeks 1-2 after": 0.19837362421857954,
+   "weeks 3-4 after": 0.06326886924709059,
+   "weeks 5-6 after": 0.014205097868055955,
+   "during the sale, last discount recent (1-42 days)": 0.2603047382008311,
+   "weeks 1-2 after, last discount recent (1-42 days)": 0.1571975925942156,
+   "during the sale, last discount longer (43+ days or never)": 0.44869505473947296,
+   "weeks 1-2 after, last discount longer (43+ days or never)": 0.25408237288683666,
+   "week before the sale (ATT)": -0.06738190020634985,
+   "during the sale (ATT)": 0.3403706227297539,
+   "weeks 1-2 after (ATT)": 0.19837362421857954,
+   "weeks 3-4 after (ATT)": 0.06326886924709059,
+   "weeks 5-6 after (ATT)": 0.014205097868055955,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.2603047382008311,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.1571975925942156,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.44869505473947296,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.25408237288683666,
+   "during, 1-33%": 0.1539379873545948,
+   "during, 1-33% (ATT: games that chose it)": 0.1539379873545948,
+   "during, 34-60%": 0.2892678168935706,
+   "during, 34-60% (ATT: games that chose it)": 0.2892678168935706,
+   "during, 61%+": 0.4588654985561631,
+   "during, 61%+ (ATT: games that chose it)": 0.4588654985561631,
+   "revenue proxy, during (ATT)": -0.6367636362132074,
+   "revenue proxy, net (ATT)": -0.05708842540046809
+  }
+ },
+ "deal": {
+  "z": [
+   0.9465075306791382,
+   0.5160281049437123,
+   -1.8939766786610437,
+   -0.4873422586366943,
+   0.9368755300860323,
+   -30.398580006133695
+  ],
+  "J": 36.97187724727935,
+  "k": 6,
+  "df": 9,
+  "p": 2.662414320331319e-05,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": 0.9465075306791382,
+    "se": 0.794443127281931
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 1.6753600626361786,
+    "se": 0.584267128851618
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.13079171561284983,
+    "se": 0.11004329587833118
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.3805198631555609,
+    "se": 0.11243717410591567
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7184680972198624,
+    "se": 0.05240465167016766
+   },
+   {
+    "parameter": "gamma",
+    "estimate": 6.281515642968382e-14,
+    "se": 5.472754375936409e-26
+   }
+  ],
+  "moments": {
+   "week before the sale": -0.0673818998520001,
+   "during the sale": 0.3403706228980801,
+   "weeks 1-2 after": 0.19837362427966598,
+   "weeks 3-4 after": 0.06326886910880647,
+   "weeks 5-6 after": 0.014205097650368328,
+   "during the sale, last discount recent (1-42 days)": 0.26030473816012534,
+   "weeks 1-2 after, last discount recent (1-42 days)": 0.15719759258791138,
+   "during the sale, last discount longer (43+ days or never)": 0.44869505519060704,
+   "weeks 1-2 after, last discount longer (43+ days or never)": 0.25408237303909875,
+   "week before the sale (ATT)": -0.0673818998520001,
+   "during the sale (ATT)": 0.3403706228980801,
+   "weeks 1-2 after (ATT)": 0.19837362427966598,
+   "weeks 3-4 after (ATT)": 0.06326886910880647,
+   "weeks 5-6 after (ATT)": 0.014205097650368328,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.26030473816012534,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.15719759258791138,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.44869505519060704,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.25408237303909875,
+   "during, 1-33%": 0.15393798684024648,
+   "during, 1-33% (ATT: games that chose it)": 0.15393798684024648,
+   "during, 34-60%": 0.28926781634337756,
+   "during, 34-60% (ATT: games that chose it)": 0.28926781634337756,
+   "during, 61%+": 0.458865499504343,
+   "during, 61%+ (ATT: games that chose it)": 0.458865499504343,
+   "revenue proxy, during (ATT)": -0.6367636360448811,
+   "revenue proxy, net (ATT)": -0.05708842533596117
+  }
+ }
+}
