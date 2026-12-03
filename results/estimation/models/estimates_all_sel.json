@@ -424,5 +424,73 @@
    "revenue proxy, during (ATT)": -0.6367636360448811,
    "revenue proxy, net (ATT)": -0.05708842533596117
   }
+ },
+ "classes": {
+  "z": [
+   4.685556898308162,
+   0.8696572759471639,
+   -30.913151815454977,
+   -0.43362947083676323,
+   1.1099278434698034
+  ],
+  "J": 34.746310275287655,
+  "k": 5,
+  "df": 10,
+  "p": 0.00013794099194919252,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": 4.685556898308162,
+    "se": 0.46293571247429305
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 2.3860929419297925,
+    "se": 0.4174157234050087
+   },
+   {
+    "parameter": "delta",
+    "estimate": 3.754816765147805e-14,
+    "se": 2.6379795793011415e-25
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.3932599813052096,
+    "se": 0.11353739832181728
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7521156589871677,
+    "se": 0.03676733751764304
+   }
+  ],
+  "moments": {
+   "week before the sale": -0.06865873719212669,
+   "during the sale": 0.3427525701668621,
+   "weeks 1-2 after": 0.19235268832349306,
+   "weeks 3-4 after": 0.07271785988783172,
+   "weeks 5-6 after": 0.018714736208321914,
+   "during the sale, last discount recent (1-42 days)": 0.23655970559792933,
+   "weeks 1-2 after, last discount recent (1-42 days)": 0.13697916880395214,
+   "during the sale, last discount longer (43+ days or never)": 0.4663238238824222,
+   "weeks 1-2 after, last discount longer (43+ days or never)": 0.25678804617402917,
+   "week before the sale (ATT)": -0.06780296807094659,
+   "during the sale (ATT)": 0.33985513924544086,
+   "weeks 1-2 after (ATT)": 0.1897734816411215,
+   "weeks 3-4 after (ATT)": 0.07005931754170852,
+   "weeks 5-6 after (ATT)": 0.016683315447310637,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.23631672809639426,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.13626077835197123,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.46955810631281086,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.2568090514878249,
+   "during, 1-33%": 0.1497084157128617,
+   "during, 1-33% (ATT: games that chose it)": 0.15531036437584583,
+   "during, 34-60%": 0.28294260602391086,
+   "during, 34-60% (ATT: games that chose it)": 0.27818472826148866,
+   "during, 61%+": 0.48161676653160423,
+   "during, 61%+ (ATT: games that chose it)": 0.4643668234671453,
+   "revenue proxy, during (ATT)": -0.6372791196979373,
+   "revenue proxy, net (ATT)": -0.040108276683522875
+  }
  }
 }

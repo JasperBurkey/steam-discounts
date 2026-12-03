@@ -45,21 +45,28 @@ def busy_sample(sales=None, exclude=None):
         b = b[b["sale"].isin(sales)]
     if exclude is not None:
         b = b[~b["sale"].isin(exclude)]
-    return b.dropna(
-        subset=list(WINDOWS) + ["pre_trend", "depth_bin", "r_during", "r_net"]
-    ).reset_index(drop=True)
+    # windows not yet observed for this subset (e.g. the latest sale) are left out
+    avail = [w for w in WINDOWS if b[w].notna().any()]
+    rev = [r for r in ["r_during", "r_net"] if b[r].notna().any()]
+    return b.dropna(subset=avail + rev + ["pre_trend", "depth_bin"]).reset_index(
+        drop=True
+    )
 
 
 def compute(b, log=print):
     rows = []
     t0 = time.time()
-    res = M.aipw(b, list(WINDOWS) + ["r_during", "r_net"])[0]
-    for y, lab in WINDOWS.items():
+    wins = {y: lab for y, lab in WINDOWS.items() if b[y].notna().all()}
+    revs = [r for r in ["r_during", "r_net"] if b[r].notna().all()]
+    res = M.aipw(b, list(wins) + revs)[0]
+    for y, lab in wins.items():
         rows.append((lab, *res[y]["ATE"], True))
-    for y, lab in WINDOWS.items():
+    for y, lab in wins.items():
         rows.append((f"{lab} (ATT)", *res[y]["ATT"], False))
     log(f"  windows done [{time.time() - t0:.0f}s]")
-    r = M.multiarm(b, "y_during", "depth_bin", config.DEPTH_ARMS, "none", return_att=True)
+    r = M.multiarm(
+        b, "y_during", "depth_bin", config.DEPTH_ARMS, "none", return_att=True
+    )
     eff, att = r[0], r[4]
     for a in config.DEPTH_ARMS[1:]:
         rows.append((f"during, {a}", *eff[a], True))
@@ -74,8 +81,9 @@ def compute(b, log=print):
             rows.append((f"{lab}, last discount {g}", *r[y]["ATE"], True))
             rows.append((f"{lab}, last discount {g} (ATT)", *r[y]["ATT"], False))
     log(f"  recency done [{time.time() - t0:.0f}s]")
-    rows.append(("revenue proxy, during (ATT)", *res["r_during"]["ATT"], False))
-    rows.append(("revenue proxy, net (ATT)", *res["r_net"]["ATT"], False))
+    for r, lab in [("r_during", "during"), ("r_net", "net")]:
+        if r in revs:
+            rows.append((f"revenue proxy, {lab} (ATT)", *res[r]["ATT"], False))
     return pd.DataFrame(rows, columns=["moment", "data", "se", "targeted"]).assign(
         n=len(b), games=b["app_id"].nunique(), discounted=b["discounted"].mean()
     )

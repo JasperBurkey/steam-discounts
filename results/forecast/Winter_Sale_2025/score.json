@@ -1,0 +1,16 @@
+{
+ "publishers": {
+  "games": 1988,
+  "discount rate: predicted": 0.8227335244430442,
+  "discount rate: actual": 0.8400402414486922,
+  "Brier score": 0.06165972596520634,
+  "Brier score of a constant (actual rate)": 0.13437263419551515,
+  "depth group correct": 0.8153923541247485,
+  "depth group correct, same-as-last rule": 0.8153923541247485
+ },
+ "aggregate": {
+  "moments": 24,
+  "structural: sum of z^2": 235.79721808001182,
+  "past average: sum of z^2": 207.4821925452863
+ }
+}

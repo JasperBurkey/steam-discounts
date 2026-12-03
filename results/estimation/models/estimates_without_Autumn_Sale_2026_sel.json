@@ -1,0 +1,73 @@
+{
+ "selection+calendar": {
+  "z": [
+   -2.76395123314547,
+   0.9919481352815211,
+   -2.237487441910438,
+   0.15821946253999739,
+   1.261309664474846,
+   8.102091541013483,
+   2.265861853983306
+  ],
+  "J": 8.833206649480498,
+  "k": 7,
+  "df": 8,
+  "p": 0.356561373678997,
+  "params": [
+   {
+    "parameter": "mu",
+    "estimate": -2.76395123314547,
+    "se": 2.8187083309097694
+   },
+   {
+    "parameter": "sigma",
+    "estimate": 2.696482471421987,
+    "se": 0.9664303323623896
+   },
+   {
+    "parameter": "delta",
+    "estimate": 0.09643425078883194,
+    "se": 0.11053027643668126
+   },
+   {
+    "parameter": "pi",
+    "estimate": 0.5394725556198674,
+    "se": 0.15593455599472433
+   },
+   {
+    "parameter": "phi",
+    "estimate": 0.7792514768369091,
+    "se": 0.05133860962077184
+   },
+   {
+    "parameter": "eta",
+    "estimate": 8.102091541013483,
+    "se": 4.857459076755921
+   },
+   {
+    "parameter": "eta0",
+    "estimate": 2.265861853983306,
+    "se": 5.389798258695682
+   }
+  ],
+  "moments": {
+   "week before the sale (ATT)": -0.06689036478785121,
+   "during the sale (ATT)": 0.30709744087683444,
+   "weeks 1-2 after (ATT)": 0.19078427493387645,
+   "weeks 3-4 after (ATT)": 0.06570843888478835,
+   "weeks 5-6 after (ATT)": 0.01699809779658984,
+   "during, 1-33% (ATT: games that chose it)": 0.21865090303684415,
+   "during, 1-33%": 0.13958663828844212,
+   "during, 34-60% (ATT: games that chose it)": 0.33621594298079777,
+   "during, 34-60%": 0.2943392779463633,
+   "during, 61%+ (ATT: games that chose it)": 0.3278984165161434,
+   "during, 61%+": 0.5925132148347576,
+   "during the sale, last discount recent (1-42 days) (ATT)": 0.22840755910391097,
+   "weeks 1-2 after, last discount recent (1-42 days) (ATT)": 0.15000915902876935,
+   "during the sale, last discount longer (43+ days or never) (ATT)": 0.4180217320507145,
+   "weeks 1-2 after, last discount longer (43+ days or never) (ATT)": 0.24826245036637684,
+   "revenue proxy, during (ATT)": -0.6728805728452524,
+   "revenue proxy, net (ATT)": -0.09960535104705674
+  }
+ }
+}

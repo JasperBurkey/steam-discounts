@@ -1,0 +1,2 @@
+model,parameters,J,df,p-value,AIC-like (J + 2k)
+selection+calendar,7,8.833206649480498,8,0.356561373678997,22.8332066494805

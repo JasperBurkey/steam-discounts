@@ -61,7 +61,16 @@ class Newton(unittest.TestCase):
 class Extensions(unittest.TestCase):
     def setUp(self):
         self.env = toy_env()
-        self.th = dict(mu=0.0, sigma=1.0, delta=0.1, pi=0.4, phi=0.6, alpha=0.0, gamma=0.0, lam=0.05)
+        self.th = dict(
+            mu=0.0,
+            sigma=1.0,
+            delta=0.1,
+            pi=0.4,
+            phi=0.6,
+            alpha=0.0,
+            gamma=0.0,
+            lam=0.05,
+        )
         self.draws = {"all": M.make_draws(200, 0, self.env.P_all)}
 
     def m(self, **kw):

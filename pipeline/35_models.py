@@ -178,18 +178,25 @@ class Env:
         self.mix_all = np.array([mix.get(B.GROUPS[k], 0) for k in range(1, B.D)])
         self.cls_share = np.array([(busy["cls"] == c).mean() for c in range(3)])
         tb = busy["depth_bin"].value_counts(normalize=True)
-        self.type_share = np.array([tb.get(B.GROUPS[k] if k else "none", 0) for k in range(B.D)])
+        self.type_share = np.array(
+            [tb.get(B.GROUPS[k] if k else "none", 0) for k in range(B.D)]
+        )
         self.cls_share_disc = np.array([(disc["cls"] == c).mean() for c in range(3)])
         self.cls_given_depth = {
             k: np.array(
-                [(disc.loc[disc["depth_bin"] == B.GROUPS[k], "cls"] == c).mean() for c in range(3)]
+                [
+                    (disc.loc[disc["depth_bin"] == B.GROUPS[k], "cls"] == c).mean()
+                    for c in range(3)
+                ]
             )
             for k in range(1, B.D)
         }
         self.cls_mix = []
         for c in range(3):
             m = disc.loc[disc["cls"] == c, "depth_bin"].value_counts(normalize=True)
-            self.cls_mix.append(np.array([m.get(B.GROUPS[k], 0) for k in range(1, B.D)]))
+            self.cls_mix.append(
+                np.array([m.get(B.GROUPS[k], 0) for k in range(1, B.D)])
+            )
         # share of each depth group's game-events in each class (for depth ATEs, which
         # average over all game-events, the class share is used)
 
@@ -364,14 +371,19 @@ def model_moments_sel(th, feats, env, draws_by):
     eff = {}  # type -> list of (sL, effects, recency effects)
     for t in range(B.D):
         mu_t = th["mu"] + (th["eta"] * (c[t] - c[1]) if t else th["eta0"])
-        by_L, T0, rec = simulate_class(dict(th, mu=mu_t), env.P_all, env, draws_by["all"], tuple(lens))
+        by_L, T0, rec = simulate_class(
+            dict(th, mu=mu_t), env.P_all, env, draws_by["all"], tuple(lens)
+        )
         eff[t] = []
         for L, sL in lens.items():
             arms = by_L[L]
             recef = {}
             for g, (lo, hi) in REC_GROUPS.items():
                 mask = (rec > lo) & (rec <= hi)
-                recef[g] = (mask.mean(), window_effects(arms, T0, mask, L) if mask.sum() >= 5 else None)
+                recef[g] = (
+                    mask.mean(),
+                    window_effects(arms, T0, mask, L) if mask.sum() >= 5 else None,
+                )
             eff[t].append((sL, window_effects(arms, T0, L=L), recef))
     mix = env.mix_all / env.mix_all.sum()
     m = {}
@@ -382,9 +394,12 @@ def model_moments_sel(th, feats, env, draws_by):
     for name in list(B.WINDOWS)[:5]:
         m[name + " (ATT)"] = sum(mix[k - 1] * own(k, name) for k in ks)
     for k in ks:
-        m[f"during, {B.GROUPS[k]} (ATT: games that chose it)"] = own(k, "during the sale")
+        m[f"during, {B.GROUPS[k]} (ATT: games that chose it)"] = own(
+            k, "during the sale"
+        )
         m[f"during, {B.GROUPS[k]}"] = sum(
-            env.type_share[t] * sum(sL * ef[k]["during the sale"] for sL, ef, _ in eff[t])
+            env.type_share[t]
+            * sum(sL * ef[k]["during the sale"] for sL, ef, _ in eff[t])
             for t in range(B.D)
         )
     for g in REC_GROUPS:
@@ -410,7 +425,9 @@ def model_moments_cls(th, feats, env, draws_by):
     "(ATT)") by their share of discounted game-events, or of those choosing each depth."""
     parts = []  # (class, sale-length weight, depth mix, effects, recency effects)
     procs = (
-        [(c, env.P_cls[c]) for c in range(3)] if "classes" in feats else [("all", env.P_all)]
+        [(c, env.P_cls[c]) for c in range(3)]
+        if "classes" in feats
+        else [("all", env.P_all)]
     )
     lens = env.L_share if "calendar" in feats else {1: 1.0}
     for key, P in procs:
@@ -443,7 +460,8 @@ def model_moments_cls(th, feats, env, draws_by):
     for kind, suf in [("ate", ""), ("att", " (ATT)")]:
         for name in list(B.WINDOWS)[:5]:
             m[name + suf] = sum(
-                wt(c, kind) * sL * np.dot(mx, [ef[k][name] for k in ks]) for c, sL, mx, ef, _ in parts
+                wt(c, kind) * sL * np.dot(mx, [ef[k][name] for k in ks])
+                for c, sL, mx, ef, _ in parts
             )
         for g in REC_GROUPS:
             for name in REC_WINDOWS:
@@ -461,11 +479,13 @@ def model_moments_cls(th, feats, env, draws_by):
             wt(c, "ate") * sL * ef[k]["during the sale"] for c, sL, _, ef, _ in parts
         )
         m[f"during, {B.GROUPS[k]} (ATT: games that chose it)"] = sum(
-            wt(c, "depth", k) * sL * ef[k]["during the sale"] for c, sL, _, ef, _ in parts
+            wt(c, "depth", k) * sL * ef[k]["during the sale"]
+            for c, sL, _, ef, _ in parts
         )
     for nm, key in [("during", "proxy during the sale"), ("net", "proxy net")]:
         m[f"revenue proxy, {nm} (ATT)"] = sum(
-            wt(c, "att") * sL * np.dot(mx, [ef[k][key] for k in ks]) for c, sL, mx, ef, _ in parts
+            wt(c, "att") * sL * np.dot(mx, [ef[k][key] for k in ks])
+            for c, sL, mx, ef, _ in parts
         )
     return m
 
@@ -479,14 +499,20 @@ def load_targets(tag, att=False):
     if f.exists():
         d = pd.read_csv(f)
         if att:
-            is_att = d["moment"].str.contains(r"\(ATT") & ~d["moment"].str.startswith("revenue")
-            is_depth_ate = d["moment"].str.match(r"^during, [0-9]") & ~d["moment"].str.contains("ATT")
+            is_att = d["moment"].str.contains(r"\(ATT") & ~d["moment"].str.startswith(
+                "revenue"
+            )
+            is_depth_ate = d["moment"].str.match(r"^during, [0-9]") & ~d[
+                "moment"
+            ].str.contains("ATT")
             d["targeted"] = is_att | (is_depth_ate if att == "sel" else False)
         t = {r["moment"]: (r["data"], r["se"]) for _, r in d[d["targeted"]].iterrows()}
         u = {r["moment"]: (r["data"], r["se"]) for _, r in d[~d["targeted"]].iterrows()}
         return t, u
     t = dict(B.TARGETS)
-    rec = pd.read_csv(config.ROOT.parent / "results" / "estimation" / "recency_moments.csv")
+    rec = pd.read_csv(
+        config.ROOT.parent / "results" / "estimation" / "recency_moments.csv"
+    )
     for _, r in rec.iterrows():
         t[f"{r['outcome']}, last discount {r['group']}"] = (r["ATE"], r["se"])
     return t, dict(B.UNTARGETED)
@@ -527,9 +553,16 @@ def estimate(prob, starts, maxiter=2500, log=print):
             prob.crit,
             s0,
             method="Nelder-Mead",
-            options={"maxiter": maxiter, "xatol": 1e-4, "fatol": 1e-4, "adaptive": True},
+            options={
+                "maxiter": maxiter,
+                "xatol": 1e-4,
+                "fatol": 1e-4,
+                "adaptive": True,
+            },
         )
-        r2 = minimize(prob.crit, r.x, method="BFGS", options={"gtol": 1e-4, "maxiter": 200})
+        r2 = minimize(
+            prob.crit, r.x, method="BFGS", options={"gtol": 1e-4, "maxiter": 200}
+        )
         r = r2 if r2.fun <= r.fun else r
         log(f"    start -> J {r.fun:.2f}")
         if best is None or r.fun < best.fun:
@@ -552,7 +585,9 @@ def param_se(prob, z, h=1e-3):
         e[j] = 1e-5
         Jt[:, j] = (np.array([unpack(z + e, prob.feats)[k] for k in nm]) - f0) / 1e-5
     V = Jt @ Vz @ Jt.T
-    return pd.DataFrame({"parameter": nm, "estimate": f0, "se": np.sqrt(np.clip(np.diag(V), 0, None))}), Vz
+    return pd.DataFrame(
+        {"parameter": nm, "estimate": f0, "se": np.sqrt(np.clip(np.diag(V), 0, None))}
+    ), Vz
 
 
 def starts_for(feats, z_base):
@@ -576,27 +611,48 @@ def fit_models(models, exclude=None, log=print, quick=False, att=False):
     log(f"targets: {tag_out} ({len(targets)} moments)")
     res_file = OUT / f"estimates_{tag_out}.json"
     saved = json.loads(res_file.read_text()) if res_file.exists() else {}
-    z_base = np.array(json.loads((E.OUT / "two_types" / "estimates.json").read_text())["one type"])
+    z_base = np.array(
+        json.loads((E.OUT / "two_types" / "estimates.json").read_text())["one type"]
+    )
     t0 = time.time()
     for name in models:
         feats = MODELS[name]
         prob = Problem(feats, env, targets)
         starts = [np.array(saved[name]["z"])] if name in saved else []
+        warm = os.environ.get(
+            "WARM_FROM"
+        )  # e.g. all_sel: start from the full-sample fit
+        if warm and (OUT / f"estimates_{warm}.json").exists():
+            ws = json.loads((OUT / f"estimates_{warm}.json").read_text())
+            if name in ws:
+                starts.insert(0, np.array(ws[name]["z"]))
         # warm starts from saved nested models (their parameters, new ones at defaults)
         for other, sv in sorted(saved.items(), key=lambda kv: kv[1]["J"]):
-            if other != name and other in MODELS and set(MODELS[other]) <= set(feats) and MODELS[other]:
+            if (
+                other != name
+                and other in MODELS
+                and set(MODELS[other]) <= set(feats)
+                and MODELS[other]
+            ):
                 th_o = unpack(np.array(sv["z"]), MODELS[other])
                 starts.append(pack({"alpha": 0.5, "gamma": 0.3, **th_o}, feats))
                 break
         if "base" in saved:
             zb = np.array(saved["base"]["z"])
-            starts += [pack({**unpack(zb, []), "alpha": 0.5, "gamma": 0.3, "lam": 0.05}, feats)]
+            starts += [
+                pack({**unpack(zb, []), "alpha": 0.5, "gamma": 0.3, "lam": 0.05}, feats)
+            ]
         starts += starts_for(feats, z_base)
         if quick:
             starts = starts[:1]
         starts = starts[: int(os.environ.get("MAX_STARTS", 99))]
         log(f"{name}: {len(starts)} starts")
-        r = estimate(prob, starts, log=log, maxiter=800 if quick else int(os.environ.get("MAXITER", 2500)))
+        r = estimate(
+            prob,
+            starts,
+            log=log,
+            maxiter=800 if quick else int(os.environ.get("MAXITER", 2500)),
+        )
         par, _ = param_se(prob, r.x)
         m = prob.moments(r.x)
         k = len(r.x)
@@ -611,7 +667,9 @@ def fit_models(models, exclude=None, log=print, quick=False, att=False):
             "moments": {kk: float(v) for kk, v in m.items()},
         }
         res_file.write_text(json.dumps(saved, indent=1))
-        log(f"  {name}: J {r.fun:.2f} (df {df}, p {saved[name]['p']:.3f})  [{(time.time() - t0) / 60:.0f} min]")
+        log(
+            f"  {name}: J {r.fun:.2f} (df {df}, p {saved[name]['p']:.3f})  [{(time.time() - t0) / 60:.0f} min]"
+        )
         log(par.round(3).to_string(index=False))
     write_tables(tag_out, targets, untargeted, saved)
     return saved
@@ -620,9 +678,19 @@ def fit_models(models, exclude=None, log=print, quick=False, att=False):
 def write_tables(tag, targets, untargeted, saved):
     rows = []
     for name, s in saved.items():
-        rows.append({"model": name, "parameters": s["k"], "J": s["J"], "df": s["df"], "p-value": s["p"],
-                     "AIC-like (J + 2k)": s["J"] + 2 * s["k"]})
-    pd.DataFrame(rows).sort_values("J").to_csv(OUT / f"fit_tests_{tag}.csv", index=False)
+        rows.append(
+            {
+                "model": name,
+                "parameters": s["k"],
+                "J": s["J"],
+                "df": s["df"],
+                "p-value": s["p"],
+                "AIC-like (J + 2k)": s["J"] + 2 * s["k"],
+            }
+        )
+    pd.DataFrame(rows).sort_values("J").to_csv(
+        OUT / f"fit_tests_{tag}.csv", index=False
+    )
     fit = []
     for k, (t, se) in list(targets.items()) + list(untargeted.items()):
         row = {"moment": k, "targeted": k in targets, "data": t, "se": se}
@@ -640,10 +708,18 @@ def main():
     ap.add_argument("--without", default=None)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--att", action="store_true", help="target ATT moments")
-    ap.add_argument("--sel", action="store_true", help="target ATT moments + depth ATEs")
+    ap.add_argument(
+        "--sel", action="store_true", help="target ATT moments + depth ATEs"
+    )
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    fit_models(a.models, [a.without] if a.without else None, log=lambda s: print(s, flush=True), quick=a.quick, att="sel" if a.sel else a.att)
+    fit_models(
+        a.models,
+        [a.without] if a.without else None,
+        log=lambda s: print(s, flush=True),
+        quick=a.quick,
+        att="sel" if a.sel else a.att,
+    )
 
 
 if __name__ == "__main__":
